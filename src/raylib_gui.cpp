@@ -3,10 +3,6 @@
 #include <cstring>
 #include <cctype>
 
-#ifdef _WIN32
-#define strcasecmp _stricmp
-#endif
-
 #include "raylib.h"
 
 struct Boton {

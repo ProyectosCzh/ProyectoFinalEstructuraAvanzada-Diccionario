@@ -4,29 +4,10 @@
 #include <cstdlib>
 #include <cctype>
 
-#ifdef _WIN32
-#define strcasecmp _stricmp
-#endif
-
 int compararParClaveValor(const void* a, const void* b) {
     const ParClaveValor* pa = *(const ParClaveValor**)a;
     const ParClaveValor* pb = *(const ParClaveValor**)b;
-    return strcasecmp(pa->clave, pb->clave);
-}
-
-static bool contieneSubstring(const char* texto, const char* substr) {
-    if (!*substr) return true;
-    for (; *texto; texto++) {
-        if (tolower((unsigned char)*texto) == tolower((unsigned char)*substr)) {
-            const char* h = texto;
-            const char* n = substr;
-            while (*h && *n && tolower((unsigned char)*h) == tolower((unsigned char)*n)) {
-                h++; n++;
-            }
-            if (!*n) return true;
-        }
-    }
-    return false;
+    return compararClaves(pa->clave, pb->clave);
 }
 
 TablaHashListas::TablaHashListas() {
@@ -42,8 +23,8 @@ TablaHashListas::~TablaHashListas() {
 
 int TablaHashListas::hash(const char* clave) const {
     int suma = 0;
-    for (int i = 0; clave[i] != '\0'; i++) {
-        suma += static_cast<unsigned char>(clave[i]);
+    while (*clave) {
+        suma += normalizarCaracter(clave);
     }
     return suma % TAM_TABLA;
 }
@@ -53,7 +34,7 @@ bool TablaHashListas::insertar(const char* clave, const char* valor) {
 
     ParClaveValor* actual = tabla[idx];
     while (actual != nullptr) {
-        if (strcasecmp(actual->clave, clave) == 0) {
+        if (compararClaves(actual->clave, clave) == 0) {
             return false;
         }
         actual = actual->siguiente;
@@ -70,7 +51,7 @@ const char* TablaHashListas::buscar(const char* clave) {
     ParClaveValor* actual = tabla[idx];
     while (actual != nullptr) {
         comparaciones++;
-        if (strcasecmp(actual->clave, clave) == 0) {
+        if (compararClaves(actual->clave, clave) == 0) {
             return actual->valor;
         }
         actual = actual->siguiente;
@@ -82,7 +63,7 @@ bool TablaHashListas::eliminar(const char* clave) {
     int idx = hash(clave);
     if (tabla[idx] == nullptr) return false;
 
-    if (strcasecmp(tabla[idx]->clave, clave) == 0) {
+    if (compararClaves(tabla[idx]->clave, clave) == 0) {
         ParClaveValor* temp = tabla[idx];
         tabla[idx] = tabla[idx]->siguiente;
         delete temp;
@@ -91,7 +72,7 @@ bool TablaHashListas::eliminar(const char* clave) {
 
     ParClaveValor* actual = tabla[idx];
     while (actual->siguiente != nullptr) {
-        if (strcasecmp(actual->siguiente->clave, clave) == 0) {
+        if (compararClaves(actual->siguiente->clave, clave) == 0) {
             ParClaveValor* temp = actual->siguiente;
             actual->siguiente = actual->siguiente->siguiente;
             delete temp;
@@ -228,7 +209,7 @@ int TablaHashListas::buscarParcial(const char* substr, ParClaveValor**& resultad
     for (int i = 0; i < TAM_TABLA; i++) {
         ParClaveValor* actual = tabla[i];
         while (actual != nullptr) {
-            if (contieneSubstring(actual->clave, substr)) {
+            if (contieneSubstringIC(actual->clave, substr)) {
                 count++;
             }
             actual = actual->siguiente;
@@ -245,7 +226,7 @@ int TablaHashListas::buscarParcial(const char* substr, ParClaveValor**& resultad
     for (int i = 0; i < TAM_TABLA; i++) {
         ParClaveValor* actual = tabla[i];
         while (actual != nullptr) {
-            if (contieneSubstring(actual->clave, substr)) {
+            if (contieneSubstringIC(actual->clave, substr)) {
                 resultados[idx++] = actual;
             }
             actual = actual->siguiente;

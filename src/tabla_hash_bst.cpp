@@ -3,10 +3,6 @@
 #include <cstring>
 #include <cstdlib>
 
-#ifdef _WIN32
-#define strcasecmp _stricmp
-#endif
-
 extern int compararParClaveValor(const void* a, const void* b);
 
 TablaHashBST::TablaHashBST() {
@@ -24,8 +20,8 @@ TablaHashBST::~TablaHashBST() {
 
 int TablaHashBST::hash(const char* clave) const {
     int suma = 0;
-    for (int i = 0; clave[i] != '\0'; i++) {
-        suma += static_cast<unsigned char>(clave[i]);
+    while (*clave) {
+        suma += normalizarCaracter(clave);
     }
     return suma % TAM_TABLA;
 }

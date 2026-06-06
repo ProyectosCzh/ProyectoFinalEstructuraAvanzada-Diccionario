@@ -2,10 +2,6 @@
 #include <cstring>
 #include <cctype>
 
-#ifdef _WIN32
-#define strcasecmp _stricmp
-#endif
-
 ArbolAVL::ArbolAVL() {
     raiz = nullptr;
     comparaciones = 0;
@@ -70,7 +66,7 @@ ParClaveValor* ArbolAVL::insertarAVL(ParClaveValor* nodo, const char* clave, con
         return new ParClaveValor(clave, valor);
     }
 
-    int cmp = strcmp(clave, nodo->clave);
+    int cmp = compararClaves(clave, nodo->clave);
     if (cmp < 0) {
         nodo->izquierdo = insertarAVL(nodo->izquierdo, clave, valor);
     } else if (cmp > 0) {
@@ -83,20 +79,20 @@ ParClaveValor* ArbolAVL::insertarAVL(ParClaveValor* nodo, const char* clave, con
 
     int balance = factorBalance(nodo);
 
-    if (balance > 1 && strcmp(clave, nodo->izquierdo->clave) < 0) {
+    if (balance > 1 && compararClaves(clave, nodo->izquierdo->clave) < 0) {
         return rotacionDerecha(nodo);
     }
 
-    if (balance < -1 && strcmp(clave, nodo->derecho->clave) > 0) {
+    if (balance < -1 && compararClaves(clave, nodo->derecho->clave) > 0) {
         return rotacionIzquierda(nodo);
     }
 
-    if (balance > 1 && strcmp(clave, nodo->izquierdo->clave) > 0) {
+    if (balance > 1 && compararClaves(clave, nodo->izquierdo->clave) > 0) {
         nodo->izquierdo = rotacionIzquierda(nodo->izquierdo);
         return rotacionDerecha(nodo);
     }
 
-    if (balance < -1 && strcmp(clave, nodo->derecho->clave) < 0) {
+    if (balance < -1 && compararClaves(clave, nodo->derecho->clave) < 0) {
         nodo->derecho = rotacionDerecha(nodo->derecho);
         return rotacionIzquierda(nodo);
     }
@@ -111,7 +107,7 @@ void ArbolAVL::insertar(const char* clave, const char* valor) {
 ParClaveValor* ArbolAVL::buscarAVL(ParClaveValor* nodo, const char* clave) {
     if (nodo == nullptr) return nullptr;
     comparaciones++;
-    int cmp = strcasecmp(clave, nodo->clave);
+    int cmp = compararClaves(clave, nodo->clave);
     if (cmp == 0) {
         return nodo;
     } else if (cmp < 0) {
@@ -137,7 +133,7 @@ ParClaveValor* ArbolAVL::minValor(ParClaveValor* nodo) {
 ParClaveValor* ArbolAVL::eliminarAVL(ParClaveValor* nodo, const char* clave) {
     if (nodo == nullptr) return nullptr;
 
-    int cmp = strcmp(clave, nodo->clave);
+    int cmp = compararClaves(clave, nodo->clave);
     if (cmp < 0) {
         nodo->izquierdo = eliminarAVL(nodo->izquierdo, clave);
     } else if (cmp > 0) {
@@ -250,18 +246,7 @@ void ArbolAVL::obtenerPalabras(ParClaveValor**& lista, int& total) {
 }
 
 bool ArbolAVL::contieneSubstring(const char* texto, const char* substr) {
-    if (!*substr) return true;
-    for (; *texto; texto++) {
-        if (tolower((unsigned char)*texto) == tolower((unsigned char)*substr)) {
-            const char* h = texto;
-            const char* n = substr;
-            while (*h && *n && tolower((unsigned char)*h) == tolower((unsigned char)*n)) {
-                h++; n++;
-            }
-            if (!*n) return true;
-        }
-    }
-    return false;
+    return contieneSubstringIC(texto, substr);
 }
 
 void ArbolAVL::buscarParcialAVL(ParClaveValor* nodo, const char* substr, ParClaveValor**& resultados, int& n) {
